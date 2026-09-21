@@ -1,0 +1,32 @@
+[package]
+name = "rift-difftest"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dev-dependencies]
+glam.workspace = true
+rift-assets.workspace = true
+rift-audio.workspace = true
+rift-client.workspace = true
+rift-client-base.workspace = true
+rift-client-v774.workspace = true
+rift-integrated-server.workspace = true
+rift-inventory.workspace = true
+rift-mods.workspace = true
+rift-particles.workspace = true
+rift-physics.workspace = true
+rift-physics-v774.workspace = true
+rift-protocol.workspace = true
+rift-render.workspace = true
+rift-world.workspace = true
+rift-world-v774.workspace = true
+serde_json.workspace = true
+winit.workspace = true
+sha1 = "0.11"
+tempfile = "3"
+
+[lints]
+workspace = true
