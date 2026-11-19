@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rift Launcher
+Comment=Free, open-source Minecraft 1.8.9 PvP client
+Exec=rift-launcher
+Icon=rift-launcher
+Terminal=false
+Categories=Game;
+StartupWMClass=rift-launcher
