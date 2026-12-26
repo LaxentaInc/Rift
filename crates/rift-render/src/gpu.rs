@@ -709,6 +709,12 @@ struct FoundGpu {
     device_time: Duration,
 }
 
+/* ayyyy we are the tuff laxenta team
+TODO:
+There is zero DX12 feature-level negotiation, zero enumerate_adapters check to skip DeviceType::Cpu (Microsoft Basic Render Driver / WARP), 
+and zero fallback to Vulkan/GL when DX12 hands back a CPU software adapter. Because request_adapter succeeded (it happily returned WARP as a "valid" DX12 adapter), 
+the fallback loop in app.rs never even tried wgpu::Backends::all()!
+*/
 async fn find_gpu(
     instance: &wgpu::Instance,
     surface: Option<&wgpu::Surface<'static>>,
