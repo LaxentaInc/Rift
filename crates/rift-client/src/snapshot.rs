@@ -2246,7 +2246,7 @@ fn cape_scene(renderer: &mut Renderer, textured: bool) -> Result<()> {
     Ok(())
 }
 
-const HATS_DIR: &str = "brand/cosmetics/hats";
+const HATS_DIR: &str = "assets/cosmetics/hats";
 const HATS_PER_SHOT: usize = 3;
 const DIAMOND_MATERIAL: u8 = 3;
 const DIAMOND_HELMET_SLOT: usize = 3;

@@ -174,7 +174,6 @@ macro_rules! return_page {
             "p{margin:0;color:#9fb7d6}",
             "a{color:#5aa2ff}",
             "</style></head><body><main>",
-            include_str!("../../../web/assets/rift-logo-on-dark.svg"),
             "<h1>", $title, "</h1>",
             $("<p>", $line, "</p>",)+
             "</main></body></html>"

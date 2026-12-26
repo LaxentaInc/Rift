@@ -1865,6 +1865,26 @@ impl App {
         self.wallpaper.ask(wallpaper);
     }
 
+    fn load_window_icon() -> Option<winit::window::Icon> {
+        // embeds the root rift.png asset at compile time so the os window icon works regardless of working directory
+        let bytes = include_bytes!("../../../assets/rift.png");
+        let img = match image::load_from_memory(bytes) {
+            Ok(img) => img.into_rgba8(),
+            Err(err) => {
+                log::warn!("failed to decode embedded window icon assets/rift.png: {err}");
+                return None;
+            }
+        };
+        let (width, height) = img.dimensions();
+        match winit::window::Icon::from_rgba(img.into_raw(), width, height) {
+            Ok(icon) => Some(icon),
+            Err(err) => {
+                log::warn!("failed to build winit window icon from assets/rift.png ({width}x{height}): {err}");
+                None
+            }
+        }
+    }
+
     fn create_gfx(&mut self, event_loop: &ActiveEventLoop) -> Result<Gfx> {
         crate::startup::mark("graphics setup begins");
         let window = Arc::new(
@@ -1872,6 +1892,7 @@ impl App {
                 .create_window(
                     Window::default_attributes()
                         .with_title(TITLE)
+                        .with_window_icon(Self::load_window_icon())
                         .with_visible(!self.options.smoke)
                         .with_inner_size({
                             let (w, h) = self

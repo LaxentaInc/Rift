@@ -6790,7 +6790,7 @@ mod tests {
 
     #[test]
     fn brand_icon_pictures_have_the_size_in_their_name() {
-        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../brand/icons");
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/icons");
         for entry in std::fs::read_dir(folder).unwrap() {
             let path = entry.unwrap().path();
             if path.extension().is_none_or(|end| end != "svg") {

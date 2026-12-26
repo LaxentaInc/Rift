@@ -2,7 +2,7 @@ macro_rules! table {
     ($($id:ident => $file:literal,)*) => {
         &[$((
             rift_mods::$id,
-            include_bytes!(concat!("../../../../brand/icons/", $file, "-96.png")),
+            include_bytes!(concat!("../../../../assets/icons/", $file, "-96.png")),
         ),)*]
     };
 }
