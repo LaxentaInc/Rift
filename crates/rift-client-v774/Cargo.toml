@@ -1,0 +1,45 @@
+[package]
+name = "rift-client-v774"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+jiff.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+glam.workspace = true
+log.workspace = true
+rift-assets.workspace = true
+rift-audio.workspace = true
+rift-auth.workspace = true
+rift-client-base.workspace = true
+rift-client-survival.workspace = true
+rift-integrated-server.workspace = true
+rift-inventory.workspace = true
+rift-mods.workspace = true
+rift-particles.workspace = true
+rift-physics-v774.workspace = true
+rift-protocol.workspace = true
+rift-render.workspace = true
+rift-world.workspace = true
+rift-world-v774.workspace = true
+pollster.workspace = true
+rustc-hash.workspace = true
+serde_json.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+
+[features]
+dev = ["rift-client-base/dev", "rift-render/dev"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tempfile = "3"
+wat = "1"
+zip.workspace = true
+wgpu = { workspace = true, features = ["noop"] }
