@@ -1,0 +1,21 @@
+[package]
+name = "rift-client-cosmetics"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+glam.workspace = true
+log.workspace = true
+rift-assets.workspace = true
+rift-auth.workspace = true
+rift-client-base.workspace = true
+rift-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
