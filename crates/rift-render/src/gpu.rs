@@ -708,25 +708,60 @@ struct FoundGpu {
     adapter_time: Duration,
     device_time: Duration,
 }
-
-/* ayyyy we are the tuff laxenta team
-TODO:
-There is zero DX12 feature-level negotiation, zero enumerate_adapters check to skip DeviceType::Cpu (Microsoft Basic Render Driver / WARP), 
-and zero fallback to Vulkan/GL when DX12 hands back a CPU software adapter. Because request_adapter succeeded (it happily returned WARP as a "valid" DX12 adapter), 
-the fallback loop in app.rs never even tried wgpu::Backends::all()!
-*/
+// prefer non-cpu hardware adapters before accepting software warp fallback so app.rs can retry vulkan/gl
+// it's a client based on performance, so we are ensuring it runs on every pc even if it's a potato and has 2012 level hardware and gpu drivers, same philosophy from https://colorwall.xyz
 async fn find_gpu(
     instance: &wgpu::Instance,
     surface: Option<&wgpu::Surface<'static>>,
 ) -> Result<FoundGpu, RenderError> {
     let begun = Instant::now();
-    let adapter = instance
-        .request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::HighPerformance,
-            compatible_surface: surface,
-            ..Default::default()
-        })
-        .await?;
+    let mut adapters = instance.enumerate_adapters(wgpu::Backends::all()).await;
+    if let Some(surface) = surface {
+        adapters.retain(|adapter| adapter.is_surface_supported(surface));
+    }
+    let adapter = adapters
+        .into_iter()
+        .filter(|adapter| adapter.get_info().device_type != wgpu::DeviceType::Cpu)
+        .max_by_key(|adapter| match adapter.get_info().device_type {
+            wgpu::DeviceType::DiscreteGpu => 3,
+            wgpu::DeviceType::IntegratedGpu => 2,
+            wgpu::DeviceType::Other => 1,
+            wgpu::DeviceType::VirtualGpu => 1,
+            wgpu::DeviceType::Cpu => 0,
+        });
+    let adapter = match adapter {
+        Some(adapter) => adapter,
+        None => {
+            let fallback = instance
+                .request_adapter(&wgpu::RequestAdapterOptions {
+                    power_preference: wgpu::PowerPreference::HighPerformance,
+                    compatible_surface: surface,
+                    ..Default::default()
+                })
+                .await?;
+            if surface.is_some() && fallback.get_info().device_type == wgpu::DeviceType::Cpu {
+                let err = instance
+                    .request_adapter(&wgpu::RequestAdapterOptions {
+                        power_preference: wgpu::PowerPreference::HighPerformance,
+                        compatible_surface: None,
+                        force_fallback_adapter: false,
+                        apply_limit_buckets: true,
+                    })
+                    .await
+                    .err()
+                    .unwrap_or(wgpu::RequestAdapterError::NotFound {
+                        active_backends: wgpu::Backends::empty(),
+                        requested_backends: wgpu::Backends::empty(),
+                        supported_backends: wgpu::Backends::empty(),
+                        no_adapter_backends: wgpu::Backends::empty(),
+                        incompatible_surface_backends: wgpu::Backends::empty(),
+                        no_fallback_backends: wgpu::Backends::empty(),
+                    });
+                return Err(RenderError::Adapter(err));
+            }
+            fallback
+        }
+    };
     let adapter_time = begun.elapsed();
     let (device, queue) = open_device(&adapter).await?;
     let gpu = Gpu {
